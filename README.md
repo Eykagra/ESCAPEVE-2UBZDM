@@ -1,6 +1,6 @@
 # Vinxa Live
 
-Vinxa Live records your microphone, a shared meeting tab, or both. It shows a timestamped transcript as people speak and turns the saved conversation into notes.
+Vinxa Live records your microphone and a shared Google Meet tab together. It shows a timestamped transcript as people speak and turns the saved conversation into notes.
 
 Live transcription keeps continuous speech from the same speaker in one block instead of starting a row for every provider response or punctuation mark. Interim words update the same block immediately, including across brief thinking pauses. A speaker change or pause longer than 3 seconds starts a new block; long blocks also break at sentence boundaries for readability, with a size limit that fits saved transcript lines. Microphone and tab turns stay separate. Stopping preserves the latest interim tail if the provider disconnects before finalizing it. Recognition and punctuation accuracy still depend on the speech provider.
 
@@ -76,11 +76,11 @@ Click a timestamp such as **00:15** to hear that speaker's turn, or click a word
 
 ## Follow Google Meet’s mute button
 
-**Start recording** opens the React recording dialog with a title, audio source, optional display name, language, and consent. Choose microphone, meeting tab, or both. In combined mode, enable **Follow Google Meet mute** and choose **Automatic visual detection · no extension**. A locally trained small CNN finds your mic control automatically. The companion extension remains an optional detection method for mute state and participant names.
+**Start recording** opens the React recording dialog with a title, optional display name, language, and consent. Microphone + meeting tab is the fixed recording mode, and Meet mute detection uses the trained model automatically. A locally trained small CNN finds your mic control automatically.
 
 ### Visual detection without an extension
 
-1. Choose **Microphone + meeting tab**, enable **Follow Google Meet mute**, and leave **Mic detection** on **Automatic visual detection**. Confirm consent and select the actual Meet tab with **Share tab audio** enabled.
+1. Confirm consent and select the actual Meet tab with **Share tab audio** enabled.
 2. Recording starts directly. No button selection, example captures, calibration, or extension is required. Keep Meet's bottom toolbar visible. The live status reports **Meet mic on**, **Meet mic muted**, or **Meet status unavailable · Vinxa mic paused**.
 3. Toggle the Meet mic to verify it follows both appearances. Generic mic/remote speaker labels remain available and can be renamed in saved notes.
 
@@ -88,38 +88,19 @@ The shipped CNN has 3,569 parameters, takes 24 × 24 RGB button crops, and predi
 
 Detection runs at up to 10 checks per second as fresh shared-tab frames arrive. Unmuting needs consecutive observations at least 80 ms apart; muted or unknown results immediately revoke the mic lease. Stopped or delayed frames expire the lease after 1.5 seconds, allowing a low-motion capture delivering one frame per second to remain connected. The existing AudioWorklet enforces expiry even if the page's JavaScript stalls. Tab audio continues. After resizing, the detector searches again automatically. Hidden controls, unsupported layouts, browser throttling, model-loading failure, and ambiguous images pause the mic. Visual detection has sampling delay and can misclassify unfamiliar screens; the confidence threshold is not a guarantee.
 
-Run `npm.cmd run test:e2e -- --config=playwright.visual.config.js` for the visual and extension mic checks in Chrome and Edge. This suite uses port 3182, `.test-data-visual-mic/`, and `test-results-visual-mic/` to avoid interfering with other local test runs.
+Run `npm.cmd run test:e2e -- --config=playwright.visual.config.js` for the trained-model mic checks in Chrome and Edge. This suite uses port 3182, `.test-data-visual-mic/`, and `test-results-visual-mic/` to avoid interfering with other local test runs.
 
 Training is reproducible with `python training/meet-mic/train.py` (Python, PyTorch, NumPy and Pillow are training-only dependencies). Two user-supplied toolbar images provide the examples. The script creates 6,000 augmented training crops and 1,500 validation crops with position, scale, brightness, saturation, blur, compression and noise variations, and includes other toolbar controls and generated shapes as negatives. It trains for 20 epochs and exports the browser weights, numerical-parity fixtures, and `training/meet-mic/training-report.json`.
 
 The augmented validation accuracy is 99.73%, but those samples share the two original training images. The two full-screen user screenshots were excluded from training, yet come from the same session and resemble the toolbar crops; they are smoke tests, not independent real-world validation. The 31 detector fixture cases include resizes, shifts, JPEG compression, brightness changes, hidden toolbar, covered mic, missing camera/hang-up context, and ambiguous duplicate toolbars. Generate them with `python training/meet-mic/prepare-fixtures.py`. Node tests also check that the exported browser CNN reproduces PyTorch logits. Chrome/Edge tests use actual screenshot frames through canvas capture, the real model worker, audio capture, automatic mute transitions, resizing, stale frames, worker-loading failure and cleanup. New Meet layouts, light themes, mobile controls, different devices, and a live Meet call remain unvalidated.
 
-### Companion extension (optional)
+### Language and speaker labels
 
 Deepgram transcription defaults to **English (India)** (`en-IN`). Choose **English and Hindi** for multilingual transcription when the conversation switches languages.
 
-1. In Chrome, open `chrome://extensions`, enable **Developer mode**, and use **Load unpacked** to select this project’s `meet-extension` folder.
-2. Refresh Vinxa at `http://localhost:3000/` or `http://127.0.0.1:3000/` and refresh the Meet tab. Join or rejoin the call using Meet in English.
-3. Choose **Start recording**, keep **Microphone + meeting tab**, select **Follow Google Meet mute**, choose **Companion extension · mute and speaker names**, enter your details, confirm consent, and share the actual Meet tab with **Share tab audio** on.
-4. Confirm the Vinxa status changes between **Meet mic on** and **Meet mic muted** as you use Meet’s button. If the button’s state is unavailable, Vinxa shows that its mic is paused and continues with tab audio only.
+The trained model follows the microphone control; it does not identify participants. Your display name labels your personal microphone, while remote voices use generic speaker labels that you can rename in saved notes. Saved meetings recorded with the earlier companion integration retain their existing names and diagnostics.
 
-The recording dialog explicitly reports when automatic Meet names are off. During recording, **Speaker naming** shows whether Meet is connected, detected participant names and IDs, remote speaking indicators, and counts of named versus anonymous remote transcript segments. A connected extension or a visible participant roster alone does not establish a voice match. Missing tiles, an unidentified local tile, overlapping speakers, and an expired signal are reported separately.
-
-Saved owner views retain bounded speaker diagnostics, including participants observed, final segment counts, and reasons segments stayed anonymous. These diagnostics are excluded from shared-note responses. Older recordings without diagnostics cannot establish retrospectively whether the Meet option was off or participant detection failed. Browser tests simulate extension signals and speech-provider responses while using actual browser audio; a real Meet call is still needed to validate current tile markup.
-
-The companion reads the state of Meet’s microphone control and passes only that state and an ephemeral tab identifier to local Vinxa. The app checks that identifier against Chrome’s capture handle for the tab you actually shared. The browser audio process silences the mic when the state expires, even if Vinxa’s page is busy. This pilot depends on the current English Meet controls, so test the status with your call before relying on it. For strict recording rules, use the meeting platform’s native recording or transcript. [Chrome Capture Handle](https://developer.chrome.com/docs/web-platform/capture-handle)
-
-The name field labels speech from your microphone. Leave it empty when sharing a microphone with others. Remote speakers can be renamed in saved notes. The dialog reports connection problems before capture starts, and the live screen reports a lost mute signal while keeping the microphone paused.
-
-### Participant names and speaking indicators
-
-Companion version 0.2.1 reads participant IDs and the names displayed on visible Meet tiles. It identifies the local tile using its self-only controls and reads the positive audio-level classes used by Meet's animated voice bars and avatar rings. Hidden indicators, idle levels, and visible muted-microphone icons do not count as speech. When one remote participant is active for at least 80% of a transcript segment, with sufficient fresh observations, Vinxa applies that participant's name to the segment. Overlap, missing tiles, stale observations, and short or uncertain segments keep anonymous labels.
-
-Names are tied to participant IDs within the recording, so duplicate display names remain distinct. The original speech-provider speaker ID is retained on attributed lines. Detected names remain editable and are used by summaries, actions, search, Markdown export, and shared notes.
-
-After updating the local extension files, reload **Vinxa Live for Google Meet** on Chrome's Extensions page, then refresh Meet and Vinxa before starting a new recording. The extension depends on Meet's current tile markup. The names and local tile were verified on a live two-person Meet session. Positive speaking-meter transitions still need a live validation with the updated companion.
-
-For a room conversation, choose **Start recording**, then select **Microphone only** as the audio source. This captures the room through your microphone with separate speaker labels.
+New recordings always use microphone + meeting tab with automatic Meet mute detection. The source filter in the meeting library still supports older recordings.
 
 The browser sends synchronized audio with the mic on the first channel and the tab on the second. Deepgram returns timestamps and a channel number, and Vinxa uses that channel to tell the mic and tab apart. The separate channels help when one person on each source speaks at the same time. Speakers who overlap within the same source are harder to distinguish. A mic can still pick up nearby voices or sound from speakers. Vinxa uses echo cancellation and lets you confirm when the mic is personal. If either source ends, Vinxa stops the session and saves the available audio and transcript. [Deepgram multichannel streaming](https://developers.deepgram.com/docs/multichannel)
 
@@ -158,7 +139,7 @@ Zoom AI Companion already offers meeting summaries and next steps. Teams Intelli
 
 ## Verify with real calls
 
-1. Record a call in combined mode in Chrome and Edge. Have the local recorder and a remote participant speak separately and over each other. Verify the local recording name stays on the mic channel, the remote speaker stays on the tab channel, and the saved recording contains both. Repeat in single-source modes and with tab audio unchecked.
+1. Record a call in combined mode in Chrome and Edge. Have the local recorder and a remote participant speak separately and over each other. Verify the local recording name stays on the mic channel, the remote speaker stays on the tab channel, and the saved recording contains both. Confirm that choosing a tab without shared audio reports an error.
 2. Script ten timestamped phrases, including crosstalk and an English/Hindi exchange. Compare the time from speech to first visible text and count mistakes and mislabeled turns. The saved meeting's estimated p95 uses streaming word times and is an approximation. The brief's two-second target still needs a real-call measurement.
 3. Stop immediately after a final commitment. Check that the final words appear. Rename the committing speaker and verify the action owner changes in the notes.
 4. Open a read-only link in a second browser, export the notes, and delete the recording. Confirm the link fails after deletion.

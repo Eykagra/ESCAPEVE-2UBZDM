@@ -91,8 +91,8 @@ function MeetingList({ meetings, open, cards = false, empty = false }) {
 function Modal({ title, close, busy, children }) {
   const ref = useRef(null);
   useEffect(() => { ref.current.showModal(); }, []);
-  return <dialog ref={ref} aria-labelledby="dialog-title" onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
-    <h2 id="dialog-title">{title}</h2>{children}</dialog>;
+  return <dialog className={title === 'New recording' ? 'record-dialog' : undefined} ref={ref} aria-labelledby="dialog-title" onCancel={event => { event.preventDefault(); if (!busy) close(); }}>
+    <div className="dialog-heading"><div className="dialog-title-group">{title === 'New recording' && <span className="dialog-symbol"><Icon name="mic" /></span>}<div><h2 id="dialog-title">{title}</h2>{title === 'New recording' && <p className="dialog-subtitle">Capture the conversation. Keep the clarity.</p>}</div></div><button type="button" className="dialog-close" aria-label="Close dialog" disabled={busy} onClick={close}><svg className="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="m6 6 12 12M18 6 6 18" /></svg></button></div>{children}</dialog>;
 }
 
 function exportMarkdown(meeting) {
@@ -233,15 +233,14 @@ export default function App() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     if (fields.get('consent') !== 'on') return;
-    const source = fields.get('source');
+    const source = 'combined';
     const hostName = source === 'combined' ? String(fields.get('hostName') || '').trim() : '';
-    const followMeet = source === 'combined' && fields.get('followMeet') === 'on';
-    const micDetection = fields.get('micDetection') || 'visual';
+    const followMeet = true;
     await perform(async () => {
-      const recording = await startRecording({ source, language: fields.get('language'), personalMic: Boolean(hostName), followMeet, micDetection,
+      const recording = await startRecording({ source, language: fields.get('language'), personalMic: Boolean(hostName), followMeet,
         token: () => api('/api/speech-token', { method: 'POST' }), update: updateLive,
         interrupted: message => void finish(message) });
-      activate(recording, { source, title: String(fields.get('title') || '').trim() || 'Untitled meeting', hostName, personalMic: Boolean(hostName), followMeet, micDetection });
+      activate(recording, { source, title: String(fields.get('title') || '').trim() || 'Untitled meeting', hostName, personalMic: Boolean(hostName), followMeet });
     });
   }
   async function finish(message = '') {
@@ -362,10 +361,10 @@ export default function App() {
         <div className="breadcrumbs"><span className="crumb-root">Workspace</span><Icon name="chevron" /><span className="crumb-current">{labels[page]}</span></div>
         {page !== 'live' && <div className="top-actions"><button className="search-button" onClick={() => { setFilter('all'); openModal('search'); }}><Icon name="search" />Search meetings <kbd>Ctrl K</kbd></button>
           <Button icon="plus" className="primary top-record" aria-label="New recording" disabled={loading} onClick={() => openModal('record')}>New recording</Button></div>}</>}</header>
-        <main className={'page ' + (page === 'overview' ? 'overview-page' : '')} id="main" ref={main} tabIndex={-1} aria-busy={loading}>
+        <main className={'page ' + (page === 'overview' ? 'overview-page' : page === 'chat' ? 'chat-page' : '')} id="main" ref={main} tabIndex={-1} aria-busy={loading}>
           {loading ? <Heading title="Loading workspace…" /> : loadError ? <><Heading title={isReadOnly ? 'Link unavailable' : 'Workspace unavailable'} subtitle={loadError} /><Button onClick={() => location.reload()}>Retry</Button></> : <>
             {page === 'overview' && <>
-              <Heading title="Meeting workspace" />
+              <Heading title="Meeting workspace" subtitle="Your conversations, decisions, and next steps." />
               <section className="stats" aria-label="Workspace statistics">
                 {[[inventory.length, 'Saved meetings', 'folder'], [duration(inventory.reduce((sum, m) => sum + m.duration, 0)), 'Captured time', 'clock'], [tasks.filter(t => !t.done).length, 'Open action items', 'list']].map(([value, label, glyph]) =>
                   <div className="stat" key={label}><Icon name={glyph} /><strong>{value}</strong><span>{label}</span></div>)}
@@ -382,7 +381,7 @@ export default function App() {
               <section className="library-section" aria-label="Saved meetings"><MeetingList meetings={visibleMeetings} open={openMeeting} cards empty={!inventory.length && !query && filter === 'all'} /></section>
             </>}
             {page === 'actions' && <><Heading title="Action items" subtitle="Track commitments across your meetings." /><div className="panel">{taskList([...tasks.filter(t => !t.done), ...tasks.filter(t => t.done)])}</div></>}
-            {page === 'chat' && <><Heading title="Ask your meetings" subtitle="Find decisions and commitments across your saved transcripts." />{chat()}</>}
+            {page === 'chat' && chat()}
             {page === 'detail' && detail && <>
               {!isReadOnly && <button className="back-link no-print" type="button" onClick={() => navigate('meetings')}><Icon name="folder" />Back to meetings</button>}
               <Heading title={detail.title} subtitle={`${dates.format(new Date(detail.date))} · ${sources[detail.source]} · ${duration(detail.duration)}`}>
@@ -407,7 +406,7 @@ export default function App() {
                 {live.phase === 'recording' && live.source === 'combined' && !live.followMeet && <Button onClick={() => { const paused = !live.micPaused; if (run.current.setMicPaused(paused)) updateLive({ micPaused: paused }); }}>{live.micPaused ? 'Resume Vinxa mic' : 'Pause Vinxa mic'}</Button>}
                 {live.phase === 'recording' ? <Button icon="stop" className="danger" onClick={() => finish()}>Stop recording</Button> : live.phase === 'failed' && <Button className="primary" onClick={saveRun}>Retry save</Button>}</div></div>
               <LiveSound recording={run.current} phase={live.phase} />
-              {live.followMeet && live.micDetection === 'visual' && <p className="secondary" role="status">Automatic mic detection · {live.meetMicReason || 'Following your Meet microphone button.'} Keep Meet’s bottom toolbar visible.</p>}
+              {live.followMeet && <p className="secondary" role="status">Automatic mic detection · {live.meetMicReason || 'Following your Meet microphone button.'} Keep Meet’s bottom toolbar visible.</p>}
               <SpeakerStatus diagnostics={live.speakerDiagnostics} />
               {live.phase === 'saving' && live.savingStep && <p className="secondary" role="status">{live.savingStep}</p>}
               {live.message && <p className="inline-error" role="alert">{live.message}</p>}<section className="panel live-panel"><div className="section-head"><h2>Live transcript</h2></div>{live.names.host && <p className="secondary">Speech from the microphone is labeled <strong>{live.names.host}</strong>.</p>}<Transcript meeting={live} partial={live.partial} live /></section></>}
@@ -441,16 +440,13 @@ export default function App() {
         <datalist id="action-owners">{[...new Set(modal.meeting.lines.map(line => line.speaker))].map(id => <option key={id} value={speakerName(modal.meeting, id)} />)}</datalist>
         <label>Deadline<input className="input" name="due" maxLength={120} defaultValue={modal.action.due || ''} placeholder="e.g. Friday or 2026-12-11" /></label>
         <p className="secondary">Your task edits are kept when meeting notes are refreshed.</p><div className="dialog-actions"><Button disabled={busy} onClick={closeModal}>Cancel</Button><button className="button primary" type="submit" disabled={busy}>Save action item</button></div></form>}
-      {modal.type === 'record' && <form onSubmit={start}>
+      {modal.type === 'record' && <form className="record-form" onSubmit={start}>
         <label>Meeting title<input className="input" name="title" maxLength={120} placeholder="Untitled meeting" /></label>
-        <label>Audio source<select className="input" name="source" value={modal.source || 'combined'} disabled={busy} onChange={e => setModal({ ...modal, source: e.target.value })}><option value="combined">Microphone + meeting tab</option><option value="microphone">Microphone only</option><option value="tab">Meeting tab only</option></select></label>
-        {(modal.source || 'combined') !== 'microphone' && <p className="field-hint">Select a browser tab with Share tab audio enabled. Use headphones to reduce echo.</p>}
-        {(modal.source || 'combined') === 'combined' && <><label>Your display name (optional)<input className="input" name="hostName" maxLength={70} placeholder="Leave empty for a shared microphone" /></label><label className="check-label"><input name="followMeet" type="checkbox" disabled={busy} checked={modal.followMeet === true} onChange={event => setModal({ ...modal, followMeet: event.target.checked })} />Follow Google Meet mute</label>
-          {modal.followMeet && <label>Mic detection<select aria-label="Mic detection" className="input" name="micDetection" disabled={busy} value={modal.micDetection || 'visual'} onChange={event => setModal({ ...modal, micDetection: event.target.value })}><option value="visual">Automatic visual detection · no extension</option><option value="extension">Companion extension · mute and speaker names</option></select></label>}
-          <p className="field-hint" role="status">{modal.followMeet ? modal.micDetection === 'extension' ? 'Meet connection is checked after you select the shared tab. During recording, check that participants and their speaking indicators appear under Speaker naming.' : 'Your mic button is detected automatically from the shared Meet tab. Keep the bottom toolbar visible. Images stay in this browser; speakers use generic labels. Uncertain detection pauses your mic.' : 'Automatic Meet names are off. Your display name labels only your microphone; remote voices will use anonymous speaker labels.'}</p></>}
-        {modal.source === 'tab' && <p className="field-hint">Tab-only recordings use anonymous speaker labels. For Google Meet participant names, select Microphone + meeting tab and enable the Meet option.</p>}
-        <label>Language<select className="input" name="language" aria-label="Language" defaultValue="en-IN"><option value="en-IN">English (India)</option><option value="multi">English and Hindi</option></select></label>
-        {config.ai && <p className="field-hint">After recording, saved audio is sent to OpenAI to improve the transcript before generating notes.</p>}
+        <div className="capture-source"><span className="capture-source-icon"><Icon name="tab" /></span><div><strong>Microphone + meeting tab</strong><p>Share your Meet tab with tab audio enabled.</p></div></div>
+        <label className="record-name">Your name (optional)<input className="input" name="hostName" maxLength={70} placeholder="Leave empty for a shared microphone" /></label>
+        <p className="field-hint record-mute-note" role="status">Your mic follows Meet automatically. Keep its toolbar visible; uncertain detection pauses your mic.</p>
+        <label className="record-language">Language<select className="input" name="language" aria-label="Language" defaultValue="en-IN"><option value="en-IN">English (India)</option><option value="multi">English and Hindi</option></select></label>
+        {config.ai && <p className="field-hint record-ai-note">OpenAI processes saved audio and transcripts for accuracy and notes.</p>}
         <label className="check-label"><input name="consent" type="checkbox" required />Everyone being recorded has agreed.</label>
         {!config.speech && <p className="inline-error">Add your Deepgram key and restart the server to enable live recording.</p>}
         <div className="dialog-actions"><Button disabled={busy} onClick={closeModal}>Cancel</Button><button className="button primary" type="submit" disabled={busy || !config.speech}>{busy ? 'Connecting…' : 'Start recording'}</button></div>

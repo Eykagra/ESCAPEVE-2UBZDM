@@ -1,3 +1,4 @@
+import { mockMeetingTab } from '../e2e-support/meeting-tab.js';
 import { test, expect } from '@playwright/test';
 
 test('real browser audio drives the live waveform, saved waveform, timestamp playback, and legacy decoding', async ({ page, browser }, testInfo) => {
@@ -34,7 +35,7 @@ test('real browser audio drives the live waveform, saved waveform, timestamp pla
         super();
         setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 20);
         const firstChunk = final => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({
-          type: 'Results', is_final: final, start: final ? .2 : .4, duration: .2,
+          type: 'Results', channel_index: [0, 2], is_final: final, start: final ? .2 : .4, duration: .2,
           channel: { alternatives: [{ transcript: final ? 'Hey guys, I want an update' : 'on backend', words: [
             { word: final ? 'Hey guys, I want an update' : 'on backend', speaker: 0, start: final ? .2 : .4, end: final ? .4 : .7 },
           ] }] },
@@ -42,7 +43,7 @@ test('real browser audio drives the live waveform, saved waveform, timestamp pla
         setTimeout(() => firstChunk(true), 700);
         setTimeout(() => firstChunk(false), 1100);
         setTimeout(() => this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({
-          type: 'Results', is_final: true, start: .2, duration: 1.8,
+          type: 'Results', channel_index: [0, 2], is_final: true, start: .2, duration: 1.8,
           channel: { alternatives: [{ transcript: 'on backend progress. Second voice.', words: [
             { word: 'on backend progress.', speaker: 0, start: .4, end: .8 },
             { word: 'Second voice.', speaker: 1, start: 1, end: 2 },
@@ -55,11 +56,11 @@ test('real browser audio drives the live waveform, saved waveform, timestamp pla
     window.WebSocket = SpeechSocket;
   });
   try {
+    await mockMeetingTab(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'New recording', exact: true }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel('Meeting title').fill('Waveform verification');
-    await dialog.getByLabel('Audio source').selectOption('microphone');
     await dialog.getByRole('checkbox', { name: /Everyone being recorded/ }).check();
     await dialog.getByRole('button', { name: 'Start recording' }).click();
     await expect(page.getByText('Sound detected', { exact: true })).toBeVisible();

@@ -1,3 +1,4 @@
+import { mockMeetingTab } from '../e2e-support/meeting-tab.js';
 import { test, expect } from '@playwright/test';
 
 test('accuracy runs before notes; transcript and action edits persist with word playback and read-only sharing', async ({ page, browser }) => {
@@ -21,7 +22,7 @@ test('accuracy runs before notes; transcript and action edits persist with word 
         setTimeout(() => { this.readyState = 1; this.dispatchEvent(new Event('open')); }, 10);
         setTimeout(() => {
           const words = ['I will finish backend tests by Friday.', 'We agreed to launch on Monday.'].map((word, speaker) => ({ word, speaker, start: speaker ? 1 : .2, end: speaker ? 2 : .8 }));
-          this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'Results', is_final: true,
+          this.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({ type: 'Results', channel_index: [0, 2], is_final: true,
             channel: { alternatives: [{ transcript: words.map(word => word.word).join(' '), words }] } }) }));
         }, 700);
       }
@@ -31,11 +32,11 @@ test('accuracy runs before notes; transcript and action edits persist with word 
     window.WebSocket = SpeechSocket;
   });
   try {
+    await mockMeetingTab(page);
     await page.goto('/');
     await page.getByRole('button', { name: 'New recording', exact: true }).click();
     let dialog = page.getByRole('dialog');
     await dialog.getByLabel('Meeting title').fill('Editable backend check');
-    await dialog.getByLabel('Audio source').selectOption('microphone');
     await dialog.getByRole('checkbox', { name: /Everyone being recorded/ }).check();
     await dialog.getByRole('button', { name: 'Start recording' }).click();
     await expect(page.locator('#live-transcript li')).toHaveCount(2);
@@ -47,7 +48,7 @@ test('accuracy runs before notes; transcript and action edits persist with word 
     ids.push(saved.id);
     expect(saved.lines[0].text).toBe('I will finish backend testing by Friday.');
     expect(saved.originalTranscript[0].text).toBe('I will finish backend tests by Friday.');
-    expect(saved.lines.map(line => line.speaker)).toEqual(['s0', 's1']);
+    expect(saved.lines.map(line => line.speaker)).toEqual(['m0', 'm1']);
     const again = await (await page.request.post(`/api/meetings/${saved.id}/refine`)).json();
     expect(again.accuracy.completedAt).toBe(saved.accuracy.completedAt);
     await page.getByRole('button', { name: /Play word testing at/ }).click();

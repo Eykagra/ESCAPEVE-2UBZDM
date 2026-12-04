@@ -28,7 +28,7 @@ export function LiveSound({ recording, phase }) {
         const y = height / 2 - Math.max(-1, Math.min(1, sample * 2)) * height * .42;
         if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = '#9471ff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = '#dedee5'; ctx.lineWidth = 2; ctx.stroke();
       const label = samples ? (peak > .01 ? 'Sound detected' : 'Quiet · waiting for sound') : 'Sound visualization unavailable';
       if (label !== lastStatus) { status.current.textContent = label; lastStatus = label; }
       frame = requestAnimationFrame(draw);
@@ -113,8 +113,8 @@ export const AudioPlayer = forwardRef(function AudioPlayer({ meeting, onPosition
     <div className="audio-waveform" aria-busy={loading}>
       {bars.length > 0 ? <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img" aria-label="Recording audio waveform">{bars.map((peak, i) => {
         const height = Math.max(2, Math.min(1, Math.sqrt(peak)) * 80);
-        return <rect key={i} x={i / bars.length * 1000} y={(100 - height) / 2} width={Math.max(1, 1000 / bars.length - 2)} height={height} rx="2" fill={i / bars.length <= time / duration ? '#643cdf' : '#cfc3ef'} />;
-      })}<line x1={time / Math.max(duration, .01) * 1000} x2={time / Math.max(duration, .01) * 1000} y1="5" y2="95" stroke="#39235f" strokeWidth="2" /></svg> : <span className="waveform-placeholder" role="status">{loading ? 'Loading waveform…' : 'Audio timeline'}</span>}
+        return <rect key={i} x={i / bars.length * 1000} y={(100 - height) / 2} width={Math.max(1, 1000 / bars.length - 2)} height={height} rx="2" fill={i / bars.length <= time / duration ? '#dedee5' : '#55565f'} />;
+      })}<line x1={time / Math.max(duration, .01) * 1000} x2={time / Math.max(duration, .01) * 1000} y1="5" y2="95" stroke="#fafafa" strokeWidth="2" /></svg> : <span className="waveform-placeholder" role="status">{loading ? 'Loading waveform…' : 'Audio timeline'}</span>}
       <input type="range" min="0" max={duration || 0} step="0.1" value={Math.min(time, duration)} aria-label="Seek recording" aria-valuetext={`${formatTime(time)} of ${formatTime(duration)}`} onChange={event => seek(Number(event.target.value))} />
     </div>
     <div className="sound-caption"><span>{formatTime(time)} / {formatTime(duration)}</span><span>Click a transcript time to listen</span></div>

@@ -1,4 +1,3 @@
-import { watchMeetMic } from './meet-mic.js';
 import { createVisualMic } from './visual-mic.js';
 import { MeetSpeakerTracker } from './meet-speakers.js';
 import { createAudioMeter } from './audio-meter.js';
@@ -87,10 +86,10 @@ async function prepareChannels(context, mic, tab, followMeet) {
   return { processor, stream: output.stream };
 }
 
-export async function startRecording({ source, language = 'en-IN', personalMic, micPaused = false, followMeet = false, micDetection = 'visual', token, update, interrupted }) {
+export async function startRecording({ source, language = 'en-IN', personalMic, micPaused = false, followMeet = false, token, update, interrupted }) {
   const combined = source === 'combined';
   followMeet = combined && followMeet;
-  const followNames = followMeet && micDetection === 'extension';
+  const followNames = false;
   const needsTab = source === 'tab' || combined;
   if (!navigator.mediaDevices || !globalThis.MediaRecorder?.isTypeSupported(mimeType)) {
     throw new Error('Open Vinxa on localhost or HTTPS in Chrome or Edge to record.');
@@ -147,16 +146,8 @@ export async function startRecording({ source, language = 'en-IN', personalMic, 
             update({ meetMicState, meetMicReason });
           }
         };
-        if (micDetection === 'visual') {
-          meetWatcher = await createVisualMic(tab.getVideoTracks()[0]);
-          meetWatcher.subscribe(({ state, until, reason }) => micUpdate(state, until, reason));
-        } else {
-          meetWatcher = watchMeetMic(tab.getVideoTracks()[0], micUpdate, (participants, observedAt) => {
-            meetSpeakers.observe(participants, observedAt);
-            update(speakerUpdate());
-          });
-          await meetWatcher.ready;
-        }
+        meetWatcher = await createVisualMic(tab.getVideoTracks()[0]);
+        meetWatcher.subscribe(({ state, until, reason }) => micUpdate(state, until, reason));
       }
     }
     if (source !== 'tab') mic = await getMicrophone();

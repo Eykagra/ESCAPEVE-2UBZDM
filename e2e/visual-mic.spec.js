@@ -70,8 +70,7 @@ async function setup(page, { failWorker = false, captureFps = 15 } = {}) {
   await page.getByRole('button', { name: 'New recording', exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Meeting title').fill('Automatic mic verification');
-  await dialog.getByLabel('Follow Google Meet mute', { exact: true }).check();
-  await expect(dialog.getByRole('status')).toContainText('detected automatically');
+  await expect(dialog.getByRole('status')).toContainText('follows Meet automatically');
   await dialog.getByRole('checkbox', { name: /Everyone being recorded/ }).check();
   await dialog.getByRole('button', { name: 'Start recording' }).click();
   await expect(page.getByRole('button', { name: 'Stop recording', exact: true })).toBeVisible();

@@ -8,12 +8,10 @@ test('saved meetings preserve notes, edits, read-only sharing, export and deleti
   await expect(page.locator('.hero, #signal-art')).toHaveCount(0);
   await page.getByRole('button', { name: 'New recording', exact: true }).click();
   const dialog = page.getByRole('dialog');
-  await expect(dialog.getByLabel('Audio source')).toHaveValue('combined');
+  await expect(dialog.getByLabel('Audio source')).toHaveCount(0);
   await expect(dialog.getByLabel('Language', { exact: true })).toHaveValue('en-IN');
-  await expect(dialog.getByLabel(/Follow Google Meet/)).not.toBeChecked();
-  await dialog.getByLabel('Audio source').selectOption('tab');
-  await expect(dialog.getByLabel('Audio source')).toHaveValue('tab');
   await expect(dialog.getByLabel(/Follow Google Meet/)).toHaveCount(0);
+  await expect(dialog.getByRole('status')).toContainText('follows Meet automatically');
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   const saved = await (await page.request.post('/api/meetings', { data: {
