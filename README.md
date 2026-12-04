@@ -70,9 +70,9 @@ During recording, **Live sound** shows the captured signal. A flat line means qu
 
 In saved meetings with audio, the waveform appears automatically with Play/Pause, volume, and playback-speed controls. Click a transcript timestamp to play from that moment. The matching transcript lines are highlighted as audio plays, and the recording player stays visible while scrolling. Click or use the arrow keys on the waveform to seek. New recordings save a lightweight sound-level overview; older recordings are loaded and analysed locally when opened. Audio playback and its visualization are available to the owner only; shared read-only notes have plain timestamps.
 
-![Saved recording waveform with playback controls and clickable transcript timestamps](docs/screenshots/timestamp-playback.png)
+![Launch Plan recording with a saved audio waveform, the 00:15 transcript turn highlighted, AI summary, decisions, and action items](docs/screenshots/timestamp-playback.png)
 
-Click a timestamp such as **00:01** to hear that speaker's turn, or click a word for a more precise position. The screenshot shows the selected turn highlighted alongside the saved waveform. These screenshots use a short browser-test recording with synthetic audio and fixture transcript text.
+Click a timestamp such as **00:15** to hear that speaker's turn, or click a word for a more precise position. The Launch Plan screenshot shows the selected turn highlighted alongside the saved waveform, AI summary, decisions, and action items. The live-recording screenshot above uses synthetic audio and fixture transcript text from a browser check.
 
 ## Follow Google Meet’s mute button
 
