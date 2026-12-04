@@ -1,6 +1,6 @@
 const messages = {
   disabled: 'Automatic Meet names are off. Voices use generic speaker labels. You can rename speakers in the saved transcript.',
-  waiting: 'Waiting for participant data from the Meet extension. Automatic names are not verified yet.',
+  waiting: 'Participant identity data is unavailable. Automatic names are not verified.',
   stale: 'The Meet participant signal was lost or expired. Automatic names are unavailable until it reconnects.',
   no_participants: 'Meet is connected, but no participant tiles were detected. Names cannot be attached yet.',
   missing_self: 'Participant names were received, but your own Meet tile could not be identified. Automatic voice matching is unavailable.',

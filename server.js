@@ -48,7 +48,6 @@ const assets = new Map(await Promise.all([
   ['/transcript-words.js', 'transcript-words.js', 'text/javascript; charset=utf-8'],
   ['/audio-meter.js', 'audio-meter.js', 'text/javascript; charset=utf-8'],
   ['/meeting-audio.js', 'meeting-audio.js', 'text/javascript; charset=utf-8'],
-  ['/meet-mic.js', 'meet-mic.js', 'text/javascript; charset=utf-8'],
   ['/visual-mic.js', 'visual-mic.js', 'text/javascript; charset=utf-8'],
   ['/mic-worker.js', 'mic-worker.js', 'text/javascript; charset=utf-8'],
   ['/mic-detector.js', 'mic-detector.js', 'text/javascript; charset=utf-8'],

@@ -1,7 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import vm from 'node:vm';
 import { MeetSpeakerTracker } from '../public/meet-speakers.js';
 import { canRenameSpeaker, normalizeSpeaker, ownerName, speakerChannel } from '../public/speakers.js';
 
@@ -117,87 +115,4 @@ test('only finalized remote segments count toward diagnostic outcomes', () => {
     assert.equal(other.identify(speech, { final: true }).speaker, 'r0');
     assert.equal(other.diagnostics(true, 2500).reasons[reason], 1);
   }
-});
-
-function meetTile(id, name, self = false) {
-  const indicators = [];
-  const mutedIcons = [];
-  const style = { display: 'block', visibility: 'visible', opacity: '1' };
-  const tile = {
-    style, indicators, mutedIcons, attributes: {},
-    getAttribute: key => key === 'data-participant-id' ? id : tile.attributes[key] ?? null,
-    querySelector: selector => selector === '.XEazBc .notranslate' ? { textContent: name } :
-      self && /Reframe|Backgrounds and effects/.test(selector) ? {} : null,
-    querySelectorAll: selector => selector === '.JHK7jb.FTMc0c' ? tile.mutedIcons : tile.indicators,
-  };
-  return tile;
-}
-
-function meetIndicator(classes, parent, style = {}) {
-  return {
-    parentElement: parent,
-    style: { display: 'block', visibility: 'visible', opacity: '1', ...style },
-    classList: { contains: token => classes.split(/\s+/).includes(token) },
-  };
-}
-
-test('participant reader identifies self controls and rejects idle bars and avatar rings', async () => {
-  const script = await readFile(new URL('../meet-extension/meet-state.js', import.meta.url), 'utf8');
-  const read = vm.runInNewContext(script + '\nreadMeetParticipants');
-  const localTile = meetTile('local', 'Eykagra', true);
-  const remoteTile = meetTile('remote', 'Guest');
-  remoteTile.indicators.push(
-    meetIndicator('IisKdb GF8M7d gjg47c', remoteTile),
-    meetIndicator('DYfzY cYKTje gjg47c', remoteTile),
-  );
-  const root = { querySelectorAll: () => [localTile, remoteTile, remoteTile] };
-  const people = read(root, element => element.style);
-  assert.equal(people.length, 2);
-  assert.equal(people[0].self, true);
-  assert.equal(people[1].speaking, false);
-});
-
-test('all observed positive audio-level classes work with fixed-height sprite bars and avatar rings', async () => {
-  const script = await readFile(new URL('../meet-extension/meet-state.js', import.meta.url), 'utf8');
-  const read = vm.runInNewContext(script + '\nreadMeetParticipants');
-  for (const type of ['IisKdb', 'DYfzY']) {
-    for (const level of ['OgVli', 'HX2H7', 'wEsLMd', 'Oaajhc', 'I8fSpb']) {
-      const tile = meetTile('remote', 'Guest');
-      tile.indicators.push(meetIndicator(type + ' ' + level, tile, { height: '16px' }));
-      const root = { querySelectorAll: () => [tile] };
-      assert.equal(read(root, element => element.style)[0].speaking, true, type + ' ' + level);
-    }
-  }
-});
-
-test('hidden ancestors, muted icons, contradictory state, and unsupported levels cannot mark a speaker active', async () => {
-  const script = await readFile(new URL('../meet-extension/meet-state.js', import.meta.url), 'utf8');
-  const read = vm.runInNewContext(script + '\nreadMeetParticipants');
-  const speaking = tile => read({ querySelectorAll: () => [tile] }, element => element.style)[0].speaking;
-  const tile = meetTile('remote', 'Guest');
-  const parent = meetIndicator('', tile, { display: 'none' });
-  tile.indicators.push(meetIndicator('IisKdb HX2H7', parent));
-  assert.equal(speaking(tile), false);
-  parent.style.display = 'block';
-  assert.equal(speaking(tile), true);
-  parent.style.opacity = '0';
-  assert.equal(speaking(tile), false);
-  parent.style.opacity = '1';
-  tile.mutedIcons.push(meetIndicator('JHK7jb FTMc0c', tile));
-  assert.equal(speaking(tile), false);
-  tile.mutedIcons[0].style.display = 'none';
-  assert.equal(speaking(tile), true);
-  tile.attributes['data-is-speaking'] = 'false';
-  assert.equal(speaking(tile), false);
-  delete tile.attributes['data-is-speaking'];
-  tile.attributes['data-is-muted'] = 'true';
-  assert.equal(speaking(tile), false);
-  delete tile.attributes['data-is-muted'];
-  tile.indicators = [meetIndicator('IisKdb HX2H7 gjg47c', tile)];
-  assert.equal(speaking(tile), false);
-  tile.indicators = [meetIndicator('IisKdb unknown-level', tile)];
-  assert.equal(speaking(tile), false);
-  tile.indicators = [];
-  tile.mutedIcons[0].style.display = 'block';
-  assert.equal(speaking(tile), false);
 });
