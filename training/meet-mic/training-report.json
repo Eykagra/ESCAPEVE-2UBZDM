@@ -1,0 +1,58 @@
+{
+  "seed": 4126,
+  "torch": "2.12.1+cpu",
+  "classes": [
+    "other",
+    "muted",
+    "unmuted",
+    "camera",
+    "leave"
+  ],
+  "training_samples": 6000,
+  "augmented_validation_samples": 1500,
+  "augmented_validation_accuracy": 0.9973333477973938,
+  "confusion_matrix": [
+    [
+      296,
+      0,
+      3,
+      0,
+      1
+    ],
+    [
+      0,
+      300,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      300,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      300,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      300
+    ]
+  ],
+  "parameters": 3569,
+  "export_bytes": 37353,
+  "source_sha256": {
+    "muted-toolbar.png": "bcda000ffb313e935f2cfb5feb403c2926b93c1fa0c5435a132395ee147f5b79",
+    "unmuted-toolbar.png": "32c0a19468d5e8d17705af0d765c8a142fdb5edc62c42a89b9d20c38ff787699"
+  },
+  "limitation": "Two toolbar images from one user/session. Augmented validation shares source images with training; full-screen fixtures are related same-session smoke tests. No independent real-call accuracy claim."
+}

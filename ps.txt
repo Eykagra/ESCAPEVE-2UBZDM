@@ -1,0 +1,209 @@
+Escape Velocity 2.0 — Hackathon
+Date: 4 December 2026
+Venue: ABES Engineering College
+Organised by: Velloe, funded by EVOCS
+Format: Team product build
+Team size: 3–5 builders
+1. About Vinxa
+Vinxa is an AI-powered enterprise intelligence and connectivity platform. It connects meetings, business applications, development tools, CRM systems and enterprise data through intelligent agents.
+
+Powered by EVIA (EVOCS Virtual Intelligence Assistant) and a team of intelligent AI agents, it goes beyond meeting notes: it retrieves information, understands business context, analyses data, tracks decisions and turns information into actions.
+Vision
+Break application silos, unify enterprise intelligence and make every business workflow smarter.
+What Vinxa connects
+- Meetings — Microsoft Teams, Zoom, Google Meet
+- CRM systems — Customer records and data
+- Azure DevOps — Project management tools
+- Enterprise systems — Business data
+- AI agents
+2. Product Brief — Vinxa Live
+The AI notetaker that never misses a word.
+
+Vinxa Live is the meetings layer of Vinxa. It captures speech, transcribes it as people talk, labels who said what and turns the conversation into a summary, decisions and action items that can be searched, shared and sent on to the rest of the enterprise stack.
+
+Every track builds the same product promise on a different surface.
+Core functionality
+Stage	Description
+Capture	Microphone, system audio or an on-device microphone array. Clear recording indicator at all times.
+Transcribe live	Streaming speech-to-text with words appearing as people speak, not after the meeting ends.
+Understand	Speaker labels, summary, key decisions and action items with owners.
+Deliver	Searchable notes, export to Markdown or PDF, and a way to permanently delete a recording.
+
+3. Requirements for Every Track
+- Live transcript visible while the conversation is happening.
+- Speaker labels (at least Speaker 1 / Speaker 2).
+- Auto-generated summary, decisions and action items when recording stops.
+- Keyword search across saved notes.
+- Export notes as Markdown or PDF.
+- Visible recording indicator and a consent prompt before capture starts.
+- Permanent deletion of a recording and its transcript.
+4. Available Tracks
+Track	Product	Description
+01	Vinxa Web	Web-based notetaker
+02	Vinxa Desktop	Desktop app that records everything
+03	Vinxa Device	Hardware recorder with live transcription
+04	Vinxa App	Mobile app for the pocket
+
+Each team must choose exactly one track.
+
+Track 01 — Vinxa Web
+Open a tab. Start talking.
+
+A browser app that records from the microphone or a shared meeting tab, streams live transcription and produces shareable notes the moment the call ends. No install.
+User Story
+As a team lead on back-to-back calls, I want to open a link, hit record and get clean notes I can share before my next meeting starts.
+Mandatory Features — Must Ship
+1. Record from microphone and from a shared browser tab.
+2. Streaming transcript with under 2 seconds of lag.
+3. Speaker labels and timestamps on every line.
+4. Summary, decisions and action items when recording stops.
+5. Shareable read-only link to the notes.
+6. Works on desktop Chrome and Edge.
+All common requirements mentioned in Section 3 also apply.
+Stretch Goals
+- Highlight a moment live and jump to it later.
+- Ask questions of past meetings, such as "What did we decide on pricing?"
+- Multilingual transcription.
+- Send action items to Azure DevOps or Jira through a webhook.
+Suggested Technology Stack
+- MediaRecorder / Web Audio API
+- getDisplayMedia for tab audio
+- WebSocket streaming to a speech-to-text service or a self-hosted Whisper model
+- Next.js or any modern web framework
+- An LLM for summaries and action items
+Showcase Demo
+Run a live two-person conversation on stage. The jury watches words appear in real time, then opens the shared notes link.
+Resources Provided On-Site
+- Cloud credits for speech-to-text and LLM usage.
+- Sample meeting audio.
+- Hosted demo environment.
+
+5. Product Development Process
+Step 1 — Pick the User
+Name one real person and one moment where they need notes. Everything else is scope creep.
+
+Output: Persona + job-to-be-done.
+Step 2 — Write the One-Page PRD
+Define:
+- Problem
+- User
+- Must-have features
+- What you are not building
+- How you will know it works
+Output: One-page PRD reviewed by your mentor.
+Step 3 — Build the Thinnest Working Loop
+Capture → Transcribe → Notes
+
+Build the complete end-to-end flow first, then improve it.
+
+Output: First end-to-end recording.
+Step 4 — Test with Real Speech
+Test the product against:
+- Different accents
+- Crosstalk
+- Background noise
+- Transcription latency
+- Transcription mistakes
+Measure lag and mistakes, and fix the worst one.
+
+Output: Latency and accuracy notes.
+Step 5 — Showcase
+Demo the product live. The product does the talking; the slides only explain the decisions.
+
+Output: Live demo + demo video.
+Fundamental Rule
+If it does not run live, it does not count.
+
+Slides explain decisions; they do not replace the product. Mentors sign off the one-page PRD before the build sprint, and the jury scores what actually works on demo day.
+
+6. Team Roles
+Role	Responsibilities
+Product Lead	Owns the user, one-page PRD, scope cuts and showcase story.
+App Engineer	Builds the interface people interact with.
+AI / Speech Engineer	Owns transcription quality, latency, speaker labels and summaries.
+Platform / Hardware Engineer	Handles audio capture, storage, deployment or the physical device.
+
+Team Rules
+- Teams consist of 3–5 builders.
+- Every team picks exactly one track.
+- Each team names a product lead before kickoff.
+- Device-track teams need at least one member comfortable with electronics.
+- Solo registrants can be matched with a team.
+- All code must be written during the build window.
+- Existing libraries and open-source models are allowed.
+
+7. Event Structure
+Stage	Activity
+Kickoff	Full product brief, track requirements and judging rubric.
+Product Sprint	Finalise the user and one-page PRD; obtain mentor approval.
+Build Sprint	Develop the product with mentor checkpoints.
+Code Freeze	Repositories are frozen; teams record demo videos and prepare showcase materials.
+Showcase	Expo booths and live demonstrations before the jury.
+Awards	Track winners, best overall product and internship shortlist announced.
+
+8. Required Deliverables
+Deliverable	Requirement
+Working Product	Runs live in front of the jury. Recorded fallbacks only if the venue network fails.
+One-Page PRD	User, problem, must-haves, non-goals and success measures.
+Architecture Diagram	From audio capture to saved notes, including where data is stored.
+3-Minute Demo Video	End-to-end product demonstration with one real conversation.
+Public Repository	Source code and a README that allows someone else to run the product.
+Privacy and Consent Note	Explain how people know they are being recorded and how recordings are deleted.
+
+9. Judging Rubric
+Working Product
+
+30%
+
+
+
+Does it actually run end-to-end, live?
+Product Thinking
+
+20%
+
+
+
+Clear user, sharp scope, smart trade-offs.
+Transcription Quality
+
+15%
+
+
+
+Accuracy, lag and speaker labels in real speech.
+Experience and Design
+
+15%
+
+
+
+Would someone use this tomorrow without help?
+Privacy and Trust
+
+10%
+
+
+
+Consent, recording indicator, deletion and data handling.
+Showcase
+
+10%
+
+
+
+A demo and story that make the jury want it.
+
+10. Showcase and Demo Day
+Team booths: Every team gets a booth where jury members, mentors and guests can try the product hands-on.
+
+Live stage demo:
+- 5 minutes to demonstrate the working product.
+- 3 minutes for jury questions.
+Showcase gallery: Finalist demo videos and repositories are featured on the Escape Velocity website after the event.
+11. Awards and Opportunities
+Category	Reward
+Per Track	Best Vinxa Web, Desktop, App and Device
+Overall	Best Product across all four tracks
+Careers	Internship shortlist — standout builders from any team interview for a Velloe internship
+Everyone	Goodies, meals and mentorship

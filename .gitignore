@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+data/
+exports/
+node_modules/
+public/dist/
+.test-data*/
+test-results*/
+playwright-report/
+__pycache__/
+*.pyc
